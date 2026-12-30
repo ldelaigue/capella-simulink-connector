@@ -1,0 +1,43 @@
+name: Reproduce JAR packaging with MATLAB R2021a
+on:
+  push:
+    branches: [repro-r2021a-jar]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile a Java 8 JAR
+        run: |
+          mkdir -p build toolbox/java_lib resultats
+          javac --release 8 -d build src/repro/Bonjour.java
+          jar cf toolbox/java_lib/bonjour.jar -C build .
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2021a
+      - name: Build toolbox
+        uses: matlab-actions/run-command@v3
+        with:
+          command: matlab.addons.toolbox.packageToolbox(fullfile(pwd,'ToolboxPackaging.prj'),fullfile(pwd,'resultats','repro-r2021a.mltbx'))
+      - name: Inspect archive
+        run: python3 verify_archive.py
+      - name: Install and test
+        uses: matlab-actions/run-command@v3
+        with:
+          command: install_test
+      - name: Test after restart
+        uses: matlab-actions/run-command@v3
+        with:
+          command: restart_test
+      - name: Upload toolbox
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repro-r2021a
+          path: resultats/*.mltbx
+          if-no-files-found: warn
+          retention-days: 14
