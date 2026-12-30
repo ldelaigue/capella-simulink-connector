@@ -1,3 +1,10 @@
 assert(usejava('jvm'), 'MATLAB JVM is unavailable');
+disp(['Preferences directory: ' prefdir]);
+disp('Installed add-ons:');
+disp(matlab.addons.installedAddons);
+disp('Static Java classpath:');
+disp(javaclasspath('-static'));
+disp('Dynamic Java classpath:');
+disp(javaclasspath('-dynamic'));
 assert(strcmp(char(javaMethod('message', 'repro.Bonjour')), 'Bonjour MATLAB'));
 disp('Class loaded successfully in a new MATLAB session.');
